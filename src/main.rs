@@ -204,8 +204,9 @@ async fn run_xdp(cli: &Cli) -> anyhow::Result<()> {
 
     // 5. 挂载 (Attach) 程序到网卡
     // 这一步之后，eBPF 程序正式生效，开始拦截流经该网卡的流量
+    // Default XDP Mode (Driver if supported, else SKB/Generic)
     program
-        .attach(&cli.iface, XdpFlags::default())
+        .attach("eth0", XdpFlags::default())
         .context("failed to attach the XDP program. Try sudo?")?;
 
     info!(

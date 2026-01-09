@@ -37,6 +37,8 @@ services:
     command: python3 -m http.server 8080
     ports:
       - "8081:8080" # Map for local debugging if needed
+    cap_add:
+      - NET_ADMIN
 
   # Real Server 2
   rs2:
@@ -50,6 +52,8 @@ services:
     command: /bin/bash -c "echo 'Hello from RS2' > index.html && python3 -m http.server 8080"
     ports:
       - "8082:8080"
+    cap_add:
+      - NET_ADMIN
 
   # Client (Just a shell tools container)
   client:

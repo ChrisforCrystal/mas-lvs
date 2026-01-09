@@ -134,21 +134,25 @@ description: "Task list for l4-lb-mvp implementation"
 ### Setup & Architecture
 
 - [x] P01 Install dependencies (bpf-linker, cargo-generate, bpftool)
-- [x] P02 Initialize `aya` project structure (`maslvs-ebpf`, `maslvs-common`)
-- [x] A01 Define shared structs (`Vip`, `RealServer`, `SessionKey`) in `maslvs-common`
-
-### Data Plane (Kernel)
-
-- [x] B01 Implement `xdp_firewall` (Pass/Drop)
-- [x] B02 Define BPF Maps (`VIP_MAP`, `SESSION_MAP`)
-- [ ] B03 Implement `lb_ingress` (Lookup -> NAT -> Forward)
-
-### Control Plane (User)
-
-- [x] C01 Integrate `aya` runtime to load XDP program
-- [x] C02 Attach XDP program to interface
-- [ ] C03 Populate `VIP_MAP` from config
-- [ ] C04 Monitor BPF Maps
+- [x] P02 Initialize `aya` project structure (`maslvs-ebpf`,
+  - [x] Implement Basic L4 LB MVP in Rust [/]
+    - [x] Set up project structure (Workspace with common, ebpf, userspace) [x]
+    - [x] Implement Shared Data Types (common crate) [x]
+    - [x] Implement eBPF Program (XDP, FullNAT) [x]
+      - [x] Define BPF Maps [x]
+      - [x] Implement Packet Parsing [x]
+      - [x] Implement Session Management (LRU) [x]
+      - [x] Implement NAT Logic (DNAT+SNAT) [x]
+      - [x] Implement Checksum Logic (Partially Verified) [/]
+    - [x] Implement Userspace Control Plane [x]
+      - [x] Load BPF Program [x]
+      - [x] Populate Maps from Config [x]
+      - [x] Handle Events/Logs [x]
+    - [x] Build and Deploy (Docker) [x]
+    - [/] Verification [x]
+      - [x] Verify Build (Success) [x]
+      - [x] Verify Forwarding Logic (Logs confirmed) [x]
+      - [-] Verify End-to-End Traffic (Blocked on Checksum) [-] C04 Monitor BPF Maps
 
 ### Verification
 

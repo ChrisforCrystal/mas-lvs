@@ -1,0 +1,864 @@
+Hit:1 http://deb.debian.org/debian trixie InRelease
+Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+Get:4 http://deb.debian.org/debian trixie/main arm64 Packages [9607 kB]
+Get:5 http://deb.debian.org/debian trixie-updates/main arm64 Packages [5404 B]
+Get:6 http://deb.debian.org/debian-security trixie-security/main arm64 Packages [94.8 kB]
+Fetched 9798 kB in 2s (5098 kB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  binfmt-support clang-19 clang-tools-19 libclang-common-19-dev libclang-cpp19
+  libclang-rt-19-dev libclang1-19 libgc1 libllvm19 libobjc-14-dev libobjc4
+  libpfm4 libpipeline1 libz3-4 libz3-dev llvm-19 llvm-19-dev
+  llvm-19-linker-tools llvm-19-runtime llvm-19-tools llvm-runtime
+  python3-pygments python3-yaml
+Suggested packages:
+  clang-19-doc wasi-libc llvm-19-doc python-pygments-doc ttf-bitstream-vera
+The following NEW packages will be installed:
+  binfmt-support clang clang-19 clang-tools-19 libclang-common-19-dev
+  libclang-cpp19 libclang-rt-19-dev libclang1-19 libelf-dev libgc1 libllvm19
+  libobjc-14-dev libobjc4 libpfm4 libpipeline1 libz3-4 libz3-dev llvm llvm-19
+  llvm-19-dev llvm-19-linker-tools llvm-19-runtime llvm-19-tools llvm-runtime
+  python3-pygments python3-yaml
+0 upgraded, 26 newly installed, 0 to remove and 3 not upgraded.
+Need to get 119 MB of archives.
+After this operation, 783 MB of additional disk space will be used.
+Get:1 http://deb.debian.org/debian trixie/main arm64 libpipeline1 arm64 1.5.8-1 [40.2 kB]
+Get:2 http://deb.debian.org/debian trixie/main arm64 binfmt-support arm64 2.2.2-7+b1 [68.2 kB]
+Get:3 http://deb.debian.org/debian trixie/main arm64 libz3-4 arm64 4.13.3-1 [7507 kB]
+Get:4 http://deb.debian.org/debian trixie/main arm64 libllvm19 arm64 1:19.1.7-3+b1 [23.3 MB]
+Get:5 http://deb.debian.org/debian trixie/main arm64 libclang-cpp19 arm64 1:19.1.7-3+b1 [12.0 MB]
+Get:6 http://deb.debian.org/debian trixie/main arm64 libgc1 arm64 1:8.2.8-1 [241 kB]
+Get:7 http://deb.debian.org/debian trixie/main arm64 libobjc4 arm64 14.2.0-19 [39.4 kB]
+Get:8 http://deb.debian.org/debian trixie/main arm64 libobjc-14-dev arm64 14.2.0-19 [166 kB]
+Get:9 http://deb.debian.org/debian trixie/main arm64 libclang-common-19-dev arm64 1:19.1.7-3+b1 [740 kB]
+Get:10 http://deb.debian.org/debian trixie/main arm64 llvm-19-linker-tools arm64 1:19.1.7-3+b1 [1100 kB]
+Get:11 http://deb.debian.org/debian trixie/main arm64 libclang1-19 arm64 1:19.1.7-3+b1 [6866 kB]
+Get:12 http://deb.debian.org/debian trixie/main arm64 clang-19 arm64 1:19.1.7-3+b1 [113 kB]
+Get:13 http://deb.debian.org/debian trixie/main arm64 clang arm64 1:19.0-63 [6244 B]
+Get:14 http://deb.debian.org/debian trixie/main arm64 clang-tools-19 arm64 1:19.1.7-3+b1 [8105 kB]
+Get:15 http://deb.debian.org/debian trixie/main arm64 libclang-rt-19-dev arm64 1:19.1.7-3+b1 [2024 kB]
+Get:16 http://deb.debian.org/debian trixie/main arm64 libelf-dev arm64 0.192-4 [94.9 kB]
+Get:17 http://deb.debian.org/debian trixie/main arm64 libpfm4 arm64 4.13.0+git99-gc5587f9-1 [73.1 kB]
+Get:18 http://deb.debian.org/debian trixie/main arm64 libz3-dev arm64 4.13.3-1 [107 kB]
+Get:19 http://deb.debian.org/debian trixie/main arm64 llvm-19-runtime arm64 1:19.1.7-3+b1 [504 kB]
+Get:20 http://deb.debian.org/debian trixie/main arm64 llvm-runtime arm64 1:19.0-63 [5904 B]
+Get:21 http://deb.debian.org/debian trixie/main arm64 llvm-19 arm64 1:19.1.7-3+b1 [14.7 MB]
+Get:22 http://deb.debian.org/debian trixie/main arm64 llvm arm64 1:19.0-63 [8332 B]
+Get:23 http://deb.debian.org/debian trixie/main arm64 python3-pygments all 2.18.0+dfsg-2 [836 kB]
+Get:24 http://deb.debian.org/debian trixie/main arm64 python3-yaml arm64 6.0.2-1+b2 [122 kB]
+Get:25 http://deb.debian.org/debian trixie/main arm64 llvm-19-tools arm64 1:19.1.7-3+b1 [487 kB]
+Get:26 http://deb.debian.org/debian trixie/main arm64 llvm-19-dev arm64 1:19.1.7-3+b1 [40.1 MB]
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+Fetched 119 MB in 4s (31.5 MB/s)
+Selecting previously unselected package libpipeline1:arm64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 26157 files and directories currently installed.)
+Preparing to unpack .../00-libpipeline1_1.5.8-1_arm64.deb ...
+Unpacking libpipeline1:arm64 (1.5.8-1) ...
+Selecting previously unselected package binfmt-support.
+Preparing to unpack .../01-binfmt-support_2.2.2-7+b1_arm64.deb ...
+Unpacking binfmt-support (2.2.2-7+b1) ...
+Selecting previously unselected package libz3-4:arm64.
+Preparing to unpack .../02-libz3-4_4.13.3-1_arm64.deb ...
+Unpacking libz3-4:arm64 (4.13.3-1) ...
+Selecting previously unselected package libllvm19:arm64.
+Preparing to unpack .../03-libllvm19_1%3a19.1.7-3+b1_arm64.deb ...
+Unpacking libllvm19:arm64 (1:19.1.7-3+b1) ...
+Selecting previously unselected package libclang-cpp19.
+Preparing to unpack .../04-libclang-cpp19_1%3a19.1.7-3+b1_arm64.deb ...
+Unpacking libclang-cpp19 (1:19.1.7-3+b1) ...
+Selecting previously unselected package libgc1:arm64.
+Preparing to unpack .../05-libgc1_1%3a8.2.8-1_arm64.deb ...
+Unpacking libgc1:arm64 (1:8.2.8-1) ...
+Selecting previously unselected package libobjc4:arm64.
+Preparing to unpack .../06-libobjc4_14.2.0-19_arm64.deb ...
+Unpacking libobjc4:arm64 (14.2.0-19) ...
+Selecting previously unselected package libobjc-14-dev:arm64.
+Preparing to unpack .../07-libobjc-14-dev_14.2.0-19_arm64.deb ...
+Unpacking libobjc-14-dev:arm64 (14.2.0-19) ...
+Selecting previously unselected package libclang-common-19-dev:arm64.
+Preparing to unpack .../08-libclang-common-19-dev_1%3a19.1.7-3+b1_arm64.deb ...
+Unpacking libclang-common-19-dev:arm64 (1:19.1.7-3+b1) ...
+Selecting previously unselected package llvm-19-linker-tools.
+Preparing to unpack .../09-llvm-19-linker-tools_1%3a19.1.7-3+b1_arm64.deb ...
+Unpacking llvm-19-linker-tools (1:19.1.7-3+b1) ...
+Selecting previously unselected package libclang1-19.
+Preparing to unpack .../10-libclang1-19_1%3a19.1.7-3+b1_arm64.deb ...
+Unpacking libclang1-19 (1:19.1.7-3+b1) ...
+Selecting previously unselected package clang-19.
+Preparing to unpack .../11-clang-19_1%3a19.1.7-3+b1_arm64.deb ...
+Unpacking clang-19 (1:19.1.7-3+b1) ...
+Selecting previously unselected package clang.
+Preparing to unpack .../12-clang_1%3a19.0-63_arm64.deb ...
+Unpacking clang (1:19.0-63) ...
+Selecting previously unselected package clang-tools-19.
+Preparing to unpack .../13-clang-tools-19_1%3a19.1.7-3+b1_arm64.deb ...
+Unpacking clang-tools-19 (1:19.1.7-3+b1) ...
+Selecting previously unselected package libclang-rt-19-dev:arm64.
+Preparing to unpack .../14-libclang-rt-19-dev_1%3a19.1.7-3+b1_arm64.deb ...
+Unpacking libclang-rt-19-dev:arm64 (1:19.1.7-3+b1) ...
+Selecting previously unselected package libelf-dev:arm64.
+Preparing to unpack .../15-libelf-dev_0.192-4_arm64.deb ...
+Unpacking libelf-dev:arm64 (0.192-4) ...
+Selecting previously unselected package libpfm4:arm64.
+Preparing to unpack .../16-libpfm4_4.13.0+git99-gc5587f9-1_arm64.deb ...
+Unpacking libpfm4:arm64 (4.13.0+git99-gc5587f9-1) ...
+Selecting previously unselected package libz3-dev:arm64.
+Preparing to unpack .../17-libz3-dev_4.13.3-1_arm64.deb ...
+Unpacking libz3-dev:arm64 (4.13.3-1) ...
+Selecting previously unselected package llvm-19-runtime.
+Preparing to unpack .../18-llvm-19-runtime_1%3a19.1.7-3+b1_arm64.deb ...
+Unpacking llvm-19-runtime (1:19.1.7-3+b1) ...
+Selecting previously unselected package llvm-runtime:arm64.
+Preparing to unpack .../19-llvm-runtime_1%3a19.0-63_arm64.deb ...
+Unpacking llvm-runtime:arm64 (1:19.0-63) ...
+Selecting previously unselected package llvm-19.
+Preparing to unpack .../20-llvm-19_1%3a19.1.7-3+b1_arm64.deb ...
+Unpacking llvm-19 (1:19.1.7-3+b1) ...
+Selecting previously unselected package llvm.
+Preparing to unpack .../21-llvm_1%3a19.0-63_arm64.deb ...
+Unpacking llvm (1:19.0-63) ...
+Selecting previously unselected package python3-pygments.
+Preparing to unpack .../22-python3-pygments_2.18.0+dfsg-2_all.deb ...
+Unpacking python3-pygments (2.18.0+dfsg-2) ...
+Selecting previously unselected package python3-yaml.
+Preparing to unpack .../23-python3-yaml_6.0.2-1+b2_arm64.deb ...
+Unpacking python3-yaml (6.0.2-1+b2) ...
+Selecting previously unselected package llvm-19-tools.
+Preparing to unpack .../24-llvm-19-tools_1%3a19.1.7-3+b1_arm64.deb ...
+Unpacking llvm-19-tools (1:19.1.7-3+b1) ...
+Selecting previously unselected package llvm-19-dev.
+Preparing to unpack .../25-llvm-19-dev_1%3a19.1.7-3+b1_arm64.deb ...
+Unpacking llvm-19-dev (1:19.1.7-3+b1) ...
+Setting up libpipeline1:arm64 (1.5.8-1) ...
+Setting up libclang-common-19-dev:arm64 (1:19.1.7-3+b1) ...
+Setting up python3-yaml (6.0.2-1+b2) ...
+Setting up python3-pygments (2.18.0+dfsg-2) ...
+Setting up libz3-4:arm64 (4.13.3-1) ...
+Setting up libpfm4:arm64 (4.13.0+git99-gc5587f9-1) ...
+Setting up libelf-dev:arm64 (0.192-4) ...
+Setting up binfmt-support (2.2.2-7+b1) ...
+invoke-rc.d: could not determine current runlevel
+invoke-rc.d: policy-rc.d denied execution of start.
+Setting up libgc1:arm64 (1:8.2.8-1) ...
+Setting up libclang-rt-19-dev:arm64 (1:19.1.7-3+b1) ...
+Setting up llvm-19-tools (1:19.1.7-3+b1) ...
+Setting up libllvm19:arm64 (1:19.1.7-3+b1) ...
+Setting up libz3-dev:arm64 (4.13.3-1) ...
+Setting up libclang1-19 (1:19.1.7-3+b1) ...
+Setting up libobjc4:arm64 (14.2.0-19) ...
+Setting up libobjc-14-dev:arm64 (14.2.0-19) ...
+Setting up llvm-19-linker-tools (1:19.1.7-3+b1) ...
+Setting up llvm-19-runtime (1:19.1.7-3+b1) ...
+Setting up libclang-cpp19 (1:19.1.7-3+b1) ...
+Setting up clang-19 (1:19.1.7-3+b1) ...
+Setting up clang-tools-19 (1:19.1.7-3+b1) ...
+Setting up clang (1:19.0-63) ...
+Setting up llvm-runtime:arm64 (1:19.0-63) ...
+Setting up llvm-19 (1:19.1.7-3+b1) ...
+Setting up llvm (1:19.0-63) ...
+Setting up llvm-19-dev (1:19.1.7-3+b1) ...
+Processing triggers for libc-bin (2.41-12) ...
+info: syncing channel updates for 'nightly-aarch64-unknown-linux-gnu'
+info: latest update on 2026-01-09, rust version 1.94.0-nightly (31cd367b9 2026-01-08)
+info: downloading component 'cargo'
+info: downloading component 'rust-std'
+info: downloading component 'rustc'
+info: installing component 'cargo'
+info: installing component 'rust-std'
+info: installing component 'rustc'
+
+  nightly-aarch64-unknown-linux-gnu installed - rustc 1.94.0-nightly (31cd367b9 2026-01-08)
+
+info: checking for self-update
+info: downloading component 'rust-src'
+info: installing component 'rust-src'
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded bpf-linker v0.9.15
+  Installing bpf-linker v0.9.15
+    Updating crates.io index
+     Locking 122 packages to latest compatible versions
+ Downloading crates ...
+  Downloaded autocfg v1.5.0
+  Downloaded anstyle-parse v0.2.7
+  Downloaded anyhow v1.0.100
+  Downloaded cfg-if v1.0.4
+  Downloaded cargo-platform v0.2.0
+  Downloaded equivalent v1.0.2
+  Downloaded colorchoice v1.0.4
+  Downloaded heck v0.5.0
+  Downloaded utf8_iter v1.0.4
+  Downloaded clap_lex v0.7.6
+  Downloaded form_urlencoded v1.2.2
+  Downloaded ordered-float v2.10.1
+  Downloaded potential_utf v0.1.4
+  Downloaded percent-encoding v2.3.2
+  Downloaded num-conv v0.1.0
+  Downloaded strsim v0.11.1
+  Downloaded is_terminal_polyfill v1.70.2
+  Downloaded serde_spanned v0.6.9
+  Downloaded serde-value v0.7.0
+  Downloaded time-core v0.1.6
+  Downloaded powerfmt v0.2.0
+  Downloaded lazy_static v1.5.0
+  Downloaded toml_datetime v0.6.11
+  Downloaded toml_write v0.1.2
+  Downloaded anstream v0.6.21
+  Downloaded aya-rustc-llvm-proxy v0.9.5
+  Downloaded anstyle-query v1.1.5
+  Downloaded idna_adapter v1.2.1
+  Downloaded ar v0.9.0
+  Downloaded itoa v1.0.17
+  Downloaded matchers v0.2.0
+  Downloaded anstyle v1.0.13
+  Downloaded erased-serde v0.4.9
+  Downloaded find-msvc-tools v0.1.7
+  Downloaded shlex v1.3.0
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded serde-untagged v0.1.9
+  Downloaded typeid v1.0.3
+  Downloaded cargo_metadata v0.21.0
+  Downloaded camino v1.2.2
+  Downloaded tracing-log v0.2.0
+  Downloaded zerofrom-derive v0.1.6
+  Downloaded zerofrom v0.1.6
+  Downloaded yoke-derive v0.8.1
+  Downloaded clap_derive v4.5.49
+  Downloaded nu-ansi-term v0.50.3
+  Downloaded libloading v0.8.9
+  Downloaded tracing-attributes v0.1.31
+  Downloaded toml v0.8.23
+  Downloaded smallvec v1.15.1
+  Downloaded tracing-tree v0.4.1
+  Downloaded sharded-slab v0.1.7
+  Downloaded serde_derive v1.0.228
+  Downloaded unicode-ident v1.0.22
+  Downloaded unicode-xid v0.2.6
+  Downloaded icu_normalizer v2.1.1
+  Downloaded icu_normalizer_data v2.1.1
+  Downloaded memchr v2.7.6
+  Downloaded icu_collections v2.1.1
+  Downloaded crossbeam-channel v0.5.15
+  Downloaded cc v1.2.52
+  Downloaded icu_locale_core v2.1.1
+  Downloaded utf8parse v0.2.2
+  Downloaded regex-lite v0.1.8
+  Downloaded toml_edit v0.22.27
+  Downloaded serde v1.0.228
+  Downloaded clap_builder v4.5.54
+  Downloaded time v0.3.44
+  Downloaded zmij v1.0.12
+  Downloaded yoke v0.8.1
+  Downloaded serde_json v1.0.149
+  Downloaded writeable v0.6.2
+  Downloaded tracing-subscriber v0.3.22
+  Downloaded zerovec-derive v0.11.2
+  Downloaded gimli v0.32.3
+  Downloaded aho-corasick v1.1.4
+  Downloaded icu_properties_data v2.1.2
+  Downloaded syn v2.0.114
+  Downloaded prettyplease v0.2.37
+  Downloaded idna v1.1.0
+  Downloaded hashbrown v0.16.1
+  Downloaded zerotrie v0.2.3
+  Downloaded url v2.5.8
+  Downloaded regex-syntax v0.8.8
+  Downloaded indexmap v2.13.0
+  Downloaded zerovec v0.11.5
+  Downloaded tracing v0.1.44
+  Downloaded clap v4.5.54
+  Downloaded regex-automata v0.4.13
+  Downloaded winnow v0.7.14
+  Downloaded tracing-core v0.1.36
+  Downloaded serde_core v1.0.228
+  Downloaded llvm-sys v211.0.0
+  Downloaded icu_provider v2.1.1
+  Downloaded crossbeam-utils v0.8.21
+  Downloaded proc-macro2 v1.0.105
+  Downloaded num-traits v0.2.19
+  Downloaded log v0.4.29
+  Downloaded litemap v0.8.1
+  Downloaded libc v0.2.180
+  Downloaded icu_properties v2.1.2
+  Downloaded cargo-util-schemas v0.8.2
+  Downloaded time-macros v0.2.24
+  Downloaded once_cell v1.21.3
+  Downloaded deranged v0.5.5
+  Downloaded tracing-appender v0.2.4
+  Downloaded tinystr v0.8.2
+  Downloaded thread_local v1.1.9
+  Downloaded thiserror-impl v2.0.17
+  Downloaded thiserror v2.0.17
+  Downloaded synstructure v0.13.2
+  Downloaded semver v1.0.27
+  Downloaded rustversion v1.0.22
+  Downloaded quote v1.0.43
+  Downloaded pin-project-lite v0.2.16
+  Downloaded fallible-iterator v0.3.0
+  Downloaded displaydoc v0.2.5
+   Compiling proc-macro2 v1.0.105
+   Compiling quote v1.0.43
+   Compiling unicode-ident v1.0.22
+   Compiling serde_core v1.0.228
+   Compiling stable_deref_trait v1.2.1
+   Compiling serde v1.0.228
+   Compiling writeable v0.6.2
+   Compiling litemap v0.8.1
+   Compiling icu_properties_data v2.1.2
+   Compiling icu_normalizer_data v2.1.1
+   Compiling thiserror v2.0.17
+   Compiling autocfg v1.5.0
+   Compiling typeid v1.0.3
+   Compiling smallvec v1.15.1
+   Compiling num-traits v0.2.19
+   Compiling anyhow v1.0.100
+   Compiling syn v2.0.114
+   Compiling equivalent v1.0.2
+   Compiling hashbrown v0.16.1
+   Compiling erased-serde v0.4.9
+   Compiling toml_write v0.1.2
+   Compiling winnow v0.7.14
+   Compiling indexmap v2.13.0
+   Compiling utf8_iter v1.0.4
+   Compiling zmij v1.0.12
+   Compiling percent-encoding v2.3.2
+   Compiling ordered-float v2.10.1
+   Compiling semver v1.0.27
+   Compiling form_urlencoded v1.2.2
+   Compiling serde_json v1.0.149
+   Compiling once_cell v1.21.3
+   Compiling find-msvc-tools v0.1.7
+   Compiling cfg-if v1.0.4
+   Compiling shlex v1.3.0
+   Compiling camino v1.2.2
+   Compiling cc v1.2.52
+   Compiling tracing-core v0.1.36
+   Compiling serde-untagged v0.1.9
+   Compiling memchr v2.7.6
+   Compiling regex-syntax v0.8.8
+   Compiling regex-lite v0.1.8
+   Compiling synstructure v0.13.2
+   Compiling lazy_static v1.5.0
+   Compiling unicode-xid v0.2.6
+   Compiling prettyplease v0.2.37
+   Compiling rustversion v1.0.22
+   Compiling itoa v1.0.17
+   Compiling llvm-sys v211.0.0
+   Compiling regex-automata v0.4.13
+   Compiling zerofrom-derive v0.1.6
+   Compiling yoke-derive v0.8.1
+   Compiling zerovec-derive v0.11.2
+   Compiling displaydoc v0.2.5
+   Compiling serde_derive v1.0.228
+   Compiling zerofrom v0.1.6
+   Compiling yoke v0.8.1
+   Compiling zerovec v0.11.5
+   Compiling zerotrie v0.2.3
+   Compiling tinystr v0.8.2
+   Compiling icu_locale_core v2.1.1
+   Compiling potential_utf v0.1.4
+   Compiling icu_collections v2.1.1
+   Compiling thiserror-impl v2.0.17
+   Compiling icu_provider v2.1.1
+   Compiling icu_normalizer v2.1.1
+   Compiling icu_properties v2.1.2
+   Compiling tracing-attributes v0.1.31
+   Compiling idna_adapter v1.2.1
+   Compiling idna v1.1.0
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling toml_edit v0.22.27
+   Compiling url v2.5.8
+   Compiling serde-value v0.7.0
+   Compiling cargo-platform v0.2.0
+   Compiling crossbeam-utils v0.8.21
+   Compiling pin-project-lite v0.2.16
+   Compiling libc v0.2.180
+   Compiling log v0.4.29
+   Compiling utf8parse v0.2.2
+   Compiling tracing-log v0.2.0
+   Compiling anstyle-parse v0.2.7
+   Compiling toml v0.8.23
+   Compiling tracing v0.1.44
+   Compiling cargo-util-schemas v0.8.2
+   Compiling sharded-slab v0.1.7
+   Compiling matchers v0.2.0
+   Compiling thread_local v1.1.9
+   Compiling cargo_metadata v0.21.0
+   Compiling anstyle v1.0.13
+   Compiling powerfmt v0.2.0
+   Compiling colorchoice v1.0.4
+   Compiling anstyle-query v1.1.5
+   Compiling nu-ansi-term v0.50.3
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstream v0.6.21
+   Compiling deranged v0.5.5
+   Compiling tracing-subscriber v0.3.22
+   Compiling aya-rustc-llvm-proxy v0.9.5
+   Compiling time-core v0.1.6
+   Compiling heck v0.5.0
+   Compiling clap_lex v0.7.6
+   Compiling strsim v0.11.1
+   Compiling num-conv v0.1.0
+   Compiling time v0.3.44
+   Compiling clap_builder v4.5.54
+   Compiling clap_derive v4.5.49
+   Compiling crossbeam-channel v0.5.15
+   Compiling libloading v0.8.9
+   Compiling fallible-iterator v0.3.0
+   Compiling gimli v0.32.3
+   Compiling tracing-appender v0.2.4
+   Compiling clap v4.5.54
+   Compiling tracing-tree v0.4.1
+   Compiling ar v0.9.0
+   Compiling bpf-linker v0.9.15
+    Finished `release` profile [optimized + debuginfo] target(s) in 31.03s
+  Installing /usr/local/cargo/bin/bpf-linker
+   Installed package `bpf-linker v0.9.15` (executable `bpf-linker`)
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded json5 v0.4.1
+  Downloaded linked-hash-map v0.5.6
+  Downloaded aya-build v0.1.3
+  Downloaded block-buffer v0.10.4
+  Downloaded aya-log-common v0.1.15
+  Downloaded cargo-platform v0.3.2
+  Downloaded crypto-common v0.1.7
+  Downloaded cpufeatures v0.2.17
+  Downloaded core-error v0.0.0
+  Downloaded dlv-list v0.3.0
+  Downloaded assert_matches v1.5.0
+  Downloaded pnet_transport v0.34.0
+  Downloaded scopeguard v1.2.0
+  Downloaded pnet_sys v0.34.0
+  Downloaded generic-array v0.14.7
+  Downloaded pnet_macros_support v0.34.0
+  Downloaded rust-ini v0.18.0
+  Downloaded errno v0.3.14
+  Downloaded pnet_base v0.34.0
+  Downloaded is-terminal v0.4.17
+  Downloaded digest v0.10.7
+  Downloaded dashmap v5.5.3
+  Downloaded thiserror v1.0.69
+  Downloaded version_check v0.9.5
+  Downloaded ipnetwork v0.20.0
+  Downloaded crc32fast v1.5.0
+  Downloaded env_logger v0.10.2
+  Downloaded glob v0.3.3
+  Downloaded parking_lot_core v0.9.12
+  Downloaded yaml-rust v0.4.5
+  Downloaded ucd-trie v0.1.7
+  Downloaded pest_derive v2.8.5
+  Downloaded pnet_packet v0.34.0
+  Downloaded pest_meta v2.8.5
+  Downloaded unsafe-libyaml v0.2.11
+  Downloaded ryu v1.0.22
+  Downloaded toml v0.5.11
+  Downloaded socket2 v0.6.1
+  Downloaded serde_yaml v0.9.34+deprecated
+  Downloaded base64 v0.13.1
+  Downloaded ron v0.7.1
+  Downloaded bytes v1.11.0
+  Downloaded aya v0.13.1
+  Downloaded parking_lot v0.12.5
+  Downloaded getrandom v0.2.16
+  Downloaded typenum v1.19.0
+  Downloaded mio v1.1.1
+  Downloaded pest v2.8.5
+  Downloaded nom v7.1.3
+  Downloaded regex v1.12.2
+  Downloaded hashbrown v0.14.5
+  Downloaded aya-obj v0.2.1
+  Downloaded hashbrown v0.12.3
+  Downloaded minimal-lexical v0.2.1
+  Downloaded indexmap v2.12.1
+  Downloaded libc v0.2.179
+  Downloaded config v0.13.4
+  Downloaded cargo_metadata v0.23.1
+  Downloaded object v0.36.7
+  Downloaded allocator-api2 v0.2.21
+  Downloaded bitflags v2.10.0
+  Downloaded tokio-macros v2.6.0
+  Downloaded thiserror-impl v1.0.69
+  Downloaded termcolor v1.4.1
+  Downloaded signal-hook-registry v1.4.8
+  Downloaded sha2 v0.10.9
+  Downloaded pnet_macros v0.34.0
+  Downloaded pnet_datalink v0.34.0
+  Downloaded pnet v0.34.0
+  Downloaded pest_generator v2.8.5
+  Downloaded pathdiff v0.2.3
+  Downloaded ordered-multimap v0.4.3
+  Downloaded num_enum_derive v0.7.5
+  Downloaded num_enum v0.7.5
+  Downloaded no-std-net v0.6.0
+  Downloaded lock_api v0.4.14
+  Downloaded foldhash v0.1.5
+  Downloaded humantime v2.3.0
+  Downloaded bitflags v1.3.2
+  Downloaded aya-log v0.2.1
+  Downloaded async-trait v0.1.89
+  Downloaded ahash v0.7.8
+  Downloaded tokio v1.49.0
+   Compiling proc-macro2 v1.0.105
+   Compiling unicode-ident v1.0.22
+   Compiling quote v1.0.43
+   Compiling libc v0.2.179
+   Compiling memchr v2.7.6
+   Compiling cfg-if v1.0.4
+   Compiling serde v1.0.228
+   Compiling version_check v0.9.5
+   Compiling serde_core v1.0.228
+   Compiling zmij v1.0.12
+   Compiling syn v2.0.114
+   Compiling once_cell v1.21.3
+   Compiling parking_lot_core v0.9.12
+   Compiling equivalent v1.0.2
+   Compiling smallvec v1.15.1
+   Compiling crc32fast v1.5.0
+   Compiling hashbrown v0.16.1
+   Compiling scopeguard v1.2.0
+   Compiling anyhow v1.0.100
+   Compiling lock_api v0.4.14
+   Compiling indexmap v2.12.1
+   Compiling core-error v0.0.0
+   Compiling ahash v0.7.8
+   Compiling aho-corasick v1.1.4
+   Compiling foldhash v0.1.5
+   Compiling no-std-net v0.6.0
+   Compiling thiserror v2.0.17
+   Compiling object v0.36.7
+   Compiling serde_json v1.0.149
+   Compiling thiserror v1.0.69
+   Compiling allocator-api2 v0.2.21
+   Compiling ucd-trie v0.1.7
+   Compiling regex-syntax v0.8.8
+   Compiling camino v1.2.2
+   Compiling hashbrown v0.15.5
+   Compiling pest v2.8.5
+   Compiling pnet_base v0.34.0
+   Compiling getrandom v0.2.16
+   Compiling errno v0.3.14
+   Compiling bytes v1.11.0
+   Compiling log v0.4.29
+   Compiling itoa v1.0.17
+   Compiling regex-automata v0.4.13
+   Compiling rustversion v1.0.22
+   Compiling pest_meta v2.8.5
+   Compiling serde_derive v1.0.228
+   Compiling thiserror-impl v2.0.17
+   Compiling thiserror-impl v1.0.69
+   Compiling regex v1.12.2
+   Compiling tokio-macros v2.6.0
+   Compiling signal-hook-registry v1.4.8
+   Compiling cargo-platform v0.3.2
+   Compiling semver v1.0.27
+   Compiling parking_lot v0.12.5
+   Compiling mio v1.1.1
+   Compiling socket2 v0.6.1
+   Compiling utf8parse v0.2.2
+   Compiling pin-project-lite v0.2.16
+   Compiling tokio v1.49.0
+   Compiling anstyle-parse v0.2.7
+   Compiling pnet_macros v0.34.0
+   Compiling cargo_metadata v0.23.1
+   Compiling hashbrown v0.12.3
+   Compiling pest_generator v2.8.5
+   Compiling num_enum_derive v0.7.5
+   Compiling pnet_macros_support v0.34.0
+   Compiling pnet_sys v0.34.0
+   Compiling anstyle-query v1.1.5
+   Compiling colorchoice v1.0.4
+   Compiling bitflags v2.10.0
+   Compiling anstyle v1.0.13
+   Compiling dlv-list v0.3.0
+   Compiling assert_matches v1.5.0
+   Compiling aya-obj v0.2.1
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstream v0.6.21
+   Compiling aya v0.13.1
+   Compiling ordered-multimap v0.4.3
+   Compiling num_enum v0.7.5
+   Compiling pnet_packet v0.34.0
+   Compiling pest_derive v2.8.5
+   Compiling aya-build v0.1.3
+   Compiling ipnetwork v0.20.0
+   Compiling minimal-lexical v0.2.1
+   Compiling base64 v0.13.1
+   Compiling strsim v0.11.1
+   Compiling clap_lex v0.7.6
+   Compiling linked-hash-map v0.5.6
+   Compiling bitflags v1.3.2
+   Compiling heck v0.5.0
+   Compiling pnet v0.34.0
+   Compiling clap_derive v4.5.49
+   Compiling yaml-rust v0.4.5
+   Compiling pnet_transport v0.34.0
+   Compiling ron v0.7.1
+   Compiling clap_builder v4.5.54
+   Compiling nom v7.1.3
+   Compiling json5 v0.4.1
+   Compiling pnet_datalink v0.34.0
+   Compiling maslvs v0.1.0 (/usr/src/maslvs)
+   Compiling aya-log-common v0.1.15
+   Compiling rust-ini v0.18.0
+   Compiling toml v0.5.11
+   Compiling async-trait v0.1.89
+   Compiling is-terminal v0.4.17
+   Compiling termcolor v1.4.1
+   Compiling humantime v2.3.0
+   Compiling ryu v1.0.22
+   Compiling unsafe-libyaml v0.2.11
+   Compiling lazy_static v1.5.0
+   Compiling hashbrown v0.14.5
+   Compiling pathdiff v0.2.3
+   Compiling config v0.13.4
+   Compiling dashmap v5.5.3
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling env_logger v0.10.2
+   Compiling clap v4.5.54
+   Compiling aya-log v0.2.1
+   Compiling maslvs-common v0.1.0 (/usr/src/maslvs/maslvs-common)
+warning: maslvs@0.1.0:  Downloading crates ...
+warning: maslvs@0.1.0:   Downloaded aya-log-parser v0.1.13
+warning: maslvs@0.1.0:   Downloaded which v6.0.3
+warning: maslvs@0.1.0:   Downloaded aya-log-ebpf-macros v0.1.0
+warning: maslvs@0.1.0:   Downloaded proc-macro2-diagnostics v0.10.1
+warning: maslvs@0.1.0:   Downloaded either v1.15.0
+warning: maslvs@0.1.0:   Downloaded home v0.5.12
+warning: maslvs@0.1.0:   Downloaded aya-log-ebpf v0.1.0
+warning: maslvs@0.1.0:   Downloaded aya-ebpf-cty v0.2.3
+warning: maslvs@0.1.0:   Downloaded aya-ebpf-macros v0.1.2
+warning: maslvs@0.1.0:   Downloaded aya-ebpf v0.1.1
+warning: maslvs@0.1.0:   Downloaded linux-raw-sys v0.4.15
+warning: maslvs@0.1.0:   Downloaded aya-ebpf-bindings v0.1.2
+warning: maslvs@0.1.0:   Downloaded rustix v0.38.44
+warning: maslvs@0.1.0:     Updating crates.io index
+warning: maslvs@0.1.0:  Downloading crates ...
+warning: maslvs@0.1.0:   Downloaded foldhash v0.2.0
+warning: maslvs@0.1.0:   Downloaded addr2line v0.25.1
+warning: maslvs@0.1.0:   Downloaded getopts v0.2.24
+warning: maslvs@0.1.0:   Downloaded adler2 v2.0.1
+warning: maslvs@0.1.0:   Downloaded rustc-literal-escaper v0.0.5
+warning: maslvs@0.1.0:   Downloaded rustc-demangle v0.1.26
+warning: maslvs@0.1.0:   Downloaded miniz_oxide v0.8.9
+warning: maslvs@0.1.0:   Downloaded libc v0.2.178
+warning: maslvs@0.1.0:   Downloaded object v0.37.3
+warning: maslvs@0.1.0:    Compiling proc-macro2 v1.0.105
+warning: maslvs@0.1.0:    Compiling quote v1.0.43
+warning: maslvs@0.1.0:    Compiling unicode-ident v1.0.22
+warning: maslvs@0.1.0:    Compiling serde_core v1.0.228
+warning: maslvs@0.1.0:    Compiling compiler_builtins v0.1.160 (/usr/local/rustup/toolchains/nightly-aarch64-unknown-linux-gnu/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+warning: maslvs@0.1.0:    Compiling zmij v1.0.12
+warning: maslvs@0.1.0:    Compiling rustversion v1.0.22
+warning: maslvs@0.1.0:    Compiling serde_json v1.0.149
+warning: maslvs@0.1.0:    Compiling serde v1.0.228
+warning: maslvs@0.1.0:    Compiling camino v1.2.2
+warning: maslvs@0.1.0:    Compiling thiserror v2.0.17
+warning: maslvs@0.1.0:    Compiling syn v2.0.114
+warning: maslvs@0.1.0:    Compiling memchr v2.7.6
+warning: maslvs@0.1.0:    Compiling itoa v1.0.17
+warning: maslvs@0.1.0:    Compiling anyhow v1.0.100
+warning: maslvs@0.1.0:    Compiling core v0.0.0 (/usr/local/rustup/toolchains/nightly-aarch64-unknown-linux-gnu/lib/rustlib/src/rust/library/core)
+warning: maslvs@0.1.0:    Compiling version_check v0.9.5
+warning: maslvs@0.1.0:    Compiling rustix v0.38.44
+warning: maslvs@0.1.0:    Compiling proc-macro2-diagnostics v0.10.1
+warning: maslvs@0.1.0:    Compiling linux-raw-sys v0.4.15
+warning: maslvs@0.1.0:    Compiling bitflags v2.10.0
+warning: maslvs@0.1.0:    Compiling aya-ebpf v0.1.1
+warning: maslvs@0.1.0:    Compiling home v0.5.12
+warning: maslvs@0.1.0:    Compiling semver v1.0.27
+warning: maslvs@0.1.0:    Compiling cargo-platform v0.3.2
+warning: maslvs@0.1.0:    Compiling either v1.15.0
+warning: maslvs@0.1.0:    Compiling which v6.0.3
+warning: maslvs@0.1.0:    Compiling maslvs-ebpf v0.1.0 (/usr/src/maslvs/maslvs-ebpf)
+warning: maslvs@0.1.0:    Compiling serde_derive v1.0.228
+warning: maslvs@0.1.0:    Compiling thiserror-impl v2.0.17
+warning: maslvs@0.1.0:    Compiling num_enum_derive v0.7.5
+warning: maslvs@0.1.0:    Compiling aya-ebpf-macros v0.1.2
+warning: maslvs@0.1.0:    Compiling num_enum v0.7.5
+warning: maslvs@0.1.0:    Compiling aya-log-common v0.1.15
+warning: maslvs@0.1.0:    Compiling aya-log-parser v0.1.13
+warning: maslvs@0.1.0:    Compiling aya-log-ebpf-macros v0.1.0
+warning: maslvs@0.1.0:    Compiling cargo_metadata v0.23.1
+warning: maslvs@0.1.0:    Compiling aya-build v0.1.3
+warning: maslvs@0.1.0:    Compiling aya-ebpf-cty v0.2.3
+warning: maslvs@0.1.0:    Compiling aya-ebpf-bindings v0.1.2
+warning: maslvs@0.1.0:    Compiling maslvs-common v0.1.0 (/usr/src/maslvs/maslvs-common)
+warning: maslvs@0.1.0:    Compiling aya-log-ebpf v0.1.0
+warning: maslvs@0.1.0: warning: unused import: `helpers::bpf_get_prandom_u32`
+warning: maslvs@0.1.0:  --> maslvs-ebpf/src/main.rs:6:5
+warning: maslvs@0.1.0:   |
+warning: maslvs@0.1.0: 6 |     helpers::bpf_get_prandom_u32,
+warning: maslvs@0.1.0:   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: maslvs@0.1.0:   |
+warning: maslvs@0.1.0:   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+warning: maslvs@0.1.0: 
+warning: maslvs@0.1.0: 
+warning: maslvs@0.1.0: warning: unused import: `aya_log_ebpf::info`
+warning: maslvs@0.1.0:   --> maslvs-ebpf/src/main.rs:11:5
+warning: maslvs@0.1.0:    |
+warning: maslvs@0.1.0: 11 | use aya_log_ebpf::info;
+warning: maslvs@0.1.0:    |     ^^^^^^^^^^^^^^^^^^
+warning: maslvs@0.1.0: 
+warning: maslvs@0.1.0: 
+warning: maslvs@0.1.0: error[E0133]: dereference of raw pointer is unsafe and requires unsafe function or block
+warning: maslvs@0.1.0:    --> maslvs-ebpf/src/main.rs:195:21
+warning: maslvs@0.1.0:     |
+warning: maslvs@0.1.0: 195 |         target_mac: (*eth).src_addr, // Client MAC (or Gateway MAC)
+warning: maslvs@0.1.0:     |                     ^^^^^^ dereference of raw pointer
+warning: maslvs@0.1.0:     |
+warning: maslvs@0.1.0:     = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+warning: maslvs@0.1.0: 
+warning: maslvs@0.1.0: 
+warning: maslvs@0.1.0: warning: unnecessary `unsafe` block
+warning: maslvs@0.1.0:    --> maslvs-ebpf/src/main.rs:175:5
+warning: maslvs@0.1.0:     |
+warning: maslvs@0.1.0: 175 |     unsafe {
+warning: maslvs@0.1.0:     |     ^^^^^^ unnecessary `unsafe` block
+warning: maslvs@0.1.0:     |
+warning: maslvs@0.1.0:     = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+warning: maslvs@0.1.0: 
+warning: maslvs@0.1.0: 
+warning: maslvs@0.1.0: warning: unnecessary `unsafe` block
+warning: maslvs@0.1.0:    --> maslvs-ebpf/src/main.rs:199:5
+warning: maslvs@0.1.0:     |
+warning: maslvs@0.1.0: 199 |     unsafe {
+warning: maslvs@0.1.0:     |     ^^^^^^ unnecessary `unsafe` block
+warning: maslvs@0.1.0: 
+warning: maslvs@0.1.0: 
+warning: maslvs@0.1.0: For more information about this error, try `rustc --explain E0133`.
+warning: maslvs@0.1.0: 
+warning: maslvs@0.1.0: error: could not compile `maslvs-ebpf` (bin "maslvs_ebpf") due to 1 previous error; 4 warnings emitted
+error: failed to run custom build command for `maslvs v0.1.0 (/usr/src/maslvs)`
+
+Caused by:
+  process didn't exit successfully: `/usr/src/maslvs/target/release/build/maslvs-e8f1936192b689c3/build-script-build` (exit status: 1)
+  --- stdout
+  cargo:rerun-if-changed=/usr/src/maslvs/maslvs-ebpf
+  cargo:warning= Downloading crates ...
+  cargo:warning=  Downloaded aya-log-parser v0.1.13
+  cargo:warning=  Downloaded which v6.0.3
+  cargo:warning=  Downloaded aya-log-ebpf-macros v0.1.0
+  cargo:warning=  Downloaded proc-macro2-diagnostics v0.10.1
+  cargo:warning=  Downloaded either v1.15.0
+  cargo:warning=  Downloaded home v0.5.12
+  cargo:warning=  Downloaded aya-log-ebpf v0.1.0
+  cargo:warning=  Downloaded aya-ebpf-cty v0.2.3
+  cargo:warning=  Downloaded aya-ebpf-macros v0.1.2
+  cargo:warning=  Downloaded aya-ebpf v0.1.1
+  cargo:warning=  Downloaded linux-raw-sys v0.4.15
+  cargo:warning=  Downloaded aya-ebpf-bindings v0.1.2
+  cargo:warning=  Downloaded rustix v0.38.44
+  cargo:warning=    Updating crates.io index
+  cargo:warning= Downloading crates ...
+  cargo:warning=  Downloaded foldhash v0.2.0
+  cargo:warning=  Downloaded addr2line v0.25.1
+  cargo:warning=  Downloaded getopts v0.2.24
+  cargo:warning=  Downloaded adler2 v2.0.1
+  cargo:warning=  Downloaded rustc-literal-escaper v0.0.5
+  cargo:warning=  Downloaded rustc-demangle v0.1.26
+  cargo:warning=  Downloaded miniz_oxide v0.8.9
+  cargo:warning=  Downloaded libc v0.2.178
+  cargo:warning=  Downloaded object v0.37.3
+  cargo:warning=   Compiling proc-macro2 v1.0.105
+  cargo:warning=   Compiling quote v1.0.43
+  cargo:warning=   Compiling unicode-ident v1.0.22
+  cargo:warning=   Compiling serde_core v1.0.228
+  cargo:warning=   Compiling compiler_builtins v0.1.160 (/usr/local/rustup/toolchains/nightly-aarch64-unknown-linux-gnu/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+  cargo:warning=   Compiling zmij v1.0.12
+  cargo:warning=   Compiling rustversion v1.0.22
+  cargo:warning=   Compiling serde_json v1.0.149
+  cargo:warning=   Compiling serde v1.0.228
+  cargo:warning=   Compiling camino v1.2.2
+  cargo:warning=   Compiling thiserror v2.0.17
+  cargo:warning=   Compiling syn v2.0.114
+  cargo:warning=   Compiling memchr v2.7.6
+  cargo:warning=   Compiling itoa v1.0.17
+  cargo:warning=   Compiling anyhow v1.0.100
+  cargo:warning=   Compiling core v0.0.0 (/usr/local/rustup/toolchains/nightly-aarch64-unknown-linux-gnu/lib/rustlib/src/rust/library/core)
+  cargo:warning=   Compiling version_check v0.9.5
+  cargo:warning=   Compiling rustix v0.38.44
+  cargo:warning=   Compiling proc-macro2-diagnostics v0.10.1
+  cargo:warning=   Compiling linux-raw-sys v0.4.15
+  cargo:warning=   Compiling bitflags v2.10.0
+  cargo:warning=   Compiling aya-ebpf v0.1.1
+  cargo:warning=   Compiling home v0.5.12
+  cargo:warning=   Compiling semver v1.0.27
+  cargo:warning=   Compiling cargo-platform v0.3.2
+  cargo:warning=   Compiling either v1.15.0
+  cargo:warning=   Compiling which v6.0.3
+  cargo:warning=   Compiling maslvs-ebpf v0.1.0 (/usr/src/maslvs/maslvs-ebpf)
+  cargo:warning=   Compiling serde_derive v1.0.228
+  cargo:warning=   Compiling thiserror-impl v2.0.17
+  cargo:warning=   Compiling num_enum_derive v0.7.5
+  cargo:warning=   Compiling aya-ebpf-macros v0.1.2
+  cargo:warning=   Compiling num_enum v0.7.5
+  cargo:warning=   Compiling aya-log-common v0.1.15
+  cargo:warning=   Compiling aya-log-parser v0.1.13
+  cargo:warning=   Compiling aya-log-ebpf-macros v0.1.0
+  cargo:warning=   Compiling cargo_metadata v0.23.1
+  cargo:warning=   Compiling aya-build v0.1.3
+  cargo:warning=   Compiling aya-ebpf-cty v0.2.3
+  cargo:warning=   Compiling aya-ebpf-bindings v0.1.2
+  cargo:warning=   Compiling maslvs-common v0.1.0 (/usr/src/maslvs/maslvs-common)
+  cargo:warning=   Compiling aya-log-ebpf v0.1.0
+  cargo:warning=warning: unused import: `helpers::bpf_get_prandom_u32`
+  cargo:warning= --> maslvs-ebpf/src/main.rs:6:5
+  cargo:warning=  |
+  cargo:warning=6 |     helpers::bpf_get_prandom_u32,
+  cargo:warning=  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  cargo:warning=  |
+  cargo:warning=  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+  cargo:warning=
+  cargo:warning=
+  cargo:warning=warning: unused import: `aya_log_ebpf::info`
+  cargo:warning=  --> maslvs-ebpf/src/main.rs:11:5
+  cargo:warning=   |
+  cargo:warning=11 | use aya_log_ebpf::info;
+  cargo:warning=   |     ^^^^^^^^^^^^^^^^^^
+  cargo:warning=
+  cargo:warning=
+  cargo:warning=error[E0133]: dereference of raw pointer is unsafe and requires unsafe function or block
+  cargo:warning=   --> maslvs-ebpf/src/main.rs:195:21
+  cargo:warning=    |
+  cargo:warning=195 |         target_mac: (*eth).src_addr, // Client MAC (or Gateway MAC)
+  cargo:warning=    |                     ^^^^^^ dereference of raw pointer
+  cargo:warning=    |
+  cargo:warning=    = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior
+  cargo:warning=
+  cargo:warning=
+  cargo:warning=warning: unnecessary `unsafe` block
+  cargo:warning=   --> maslvs-ebpf/src/main.rs:175:5
+  cargo:warning=    |
+  cargo:warning=175 |     unsafe {
+  cargo:warning=    |     ^^^^^^ unnecessary `unsafe` block
+  cargo:warning=    |
+  cargo:warning=    = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+  cargo:warning=
+  cargo:warning=
+  cargo:warning=warning: unnecessary `unsafe` block
+  cargo:warning=   --> maslvs-ebpf/src/main.rs:199:5
+  cargo:warning=    |
+  cargo:warning=199 |     unsafe {
+  cargo:warning=    |     ^^^^^^ unnecessary `unsafe` block
+  cargo:warning=
+  cargo:warning=
+  cargo:warning=For more information about this error, try `rustc --explain E0133`.
+  cargo:warning=
+  cargo:warning=error: could not compile `maslvs-ebpf` (bin "maslvs_ebpf") due to 1 previous error; 4 warnings emitted
+
+  --- stderr
+  Error: env -u RUSTC -u RUSTC_WORKSPACE_WRAPPER CARGO_ENCODED_RUSTFLAGS="--cfg=bpf_target_arch=\"aarch64\"\u{1f}-Cdebuginfo=2\u{1f}-Clink-arg=--btf" "rustup" "run" "nightly" "cargo" "build" "--package" "maslvs-ebpf" "-Z" "build-std=core" "--bins" "--message-format=json" "--release" "--target" "bpfel-unknown-none" "--features" "" "--target-dir" "/usr/src/maslvs/target/release/build/maslvs-38280bfc14364362/out/maslvs-ebpf" failed: ExitStatus(unix_wait_status(25856))

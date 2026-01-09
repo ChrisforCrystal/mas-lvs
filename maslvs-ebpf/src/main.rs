@@ -3,7 +3,7 @@
 
 use aya_ebpf::{
     bindings::xdp_action,
-    helpers::bpf_get_prandom_u32,
+    helpers::{bpf_csum_diff, bpf_get_prandom_u32},
     macros::{map, xdp},
     maps::{HashMap, LruHashMap},
     programs::XdpContext,
@@ -13,6 +13,41 @@ use core::mem;
 use maslvs_common::{
     BackendKey, EthHdr, Ipv4Hdr, RealServer, Session, SessionKey, VipKey, VipMeta,
 };
+
+#[inline(always)]
+fn csum_fold(mut sum: u64) -> u16 {
+    // Fold 64-bit sum to 16-bit
+    for _ in 0..4 {
+        sum = (sum & 0xFFFF) + (sum >> 16);
+    }
+    !sum as u16
+}
+
+#[inline(always)]
+unsafe fn update_csum(check: u16, old: u32, new: u32) -> u16 {
+    // Note: bpf_csum_diff computes checksum of (to - from) + seed.
+    // It handles endianness if we pass data as memory buffers.
+    // u32 in Rust (on LE) holds IP address in Network Order (BE).
+    // So writing [old] to stack writes bytes: [IP_LO, IP_... IP_HI].
+    // This is correct order for checksumming over packet bytes.
+    let mut from = [old];
+    let mut to = [new];
+    let seed = (!check) as u32; // Unfolded complement of old checksum
+
+    let ret = bpf_csum_diff(
+        from.as_mut_ptr() as *mut u32,
+        4,
+        to.as_mut_ptr() as *mut u32,
+        4,
+        seed,
+    );
+
+    if ret < 0 {
+        return 0; // Error
+    }
+
+    csum_fold(ret as u64)
+}
 
 // ✅ BPF Maps Definition
 
@@ -106,7 +141,7 @@ fn lb_ingress(ctx: XdpContext) -> Result<u32, u32> {
         src_port,
         dst_port,
         proto,
-        _padding: [0; 3],
+        _padding: [0u8; 3],
     };
 
     // 4. 查找现有会话
@@ -115,9 +150,32 @@ fn lb_ingress(ctx: XdpContext) -> Result<u32, u32> {
     if let Some(sess) = session {
         // [HIT] 命中现有会话，直接转发
         unsafe {
-            (*ip).src_addr = u32::to_be(dst_addr); // SNAT to VIP (Current Dst)
-            (*ip).dst_addr = u32::to_be(sess.target_ip); // DNAT to Target
-            (*ip).check = 0; // Checksum recalc offload
+            let old_src = (*ip).src_addr;
+            let old_dst = (*ip).dst_addr;
+            let new_src = u32::to_be(dst_addr); // SNAT to VIP
+            let new_dst = u32::to_be(sess.target_ip); // DNAT to Target
+
+            (*ip).src_addr = new_src;
+            (*ip).dst_addr = new_dst;
+
+            // Update IP Checksum
+            (*ip).check = update_csum((*ip).check, old_src, new_src);
+            (*ip).check = update_csum((*ip).check, old_dst, new_dst);
+
+            // Update L4 Checksum (Pseudo-Header)
+            let l4_offset = mem::size_of::<EthHdr>() + mem::size_of::<Ipv4Hdr>();
+            if proto == 6 {
+                if let Ok(tcp) = ptr_at_mut::<maslvs_common::TcpHdr>(&ctx, l4_offset) {
+                    (*tcp).check = update_csum((*tcp).check, old_src, new_src);
+                    (*tcp).check = update_csum((*tcp).check, old_dst, new_dst);
+                }
+            } else if proto == 17 {
+                if let Ok(udp) = ptr_at_mut::<maslvs_common::UdpHdr>(&ctx, l4_offset) {
+                    (*udp).check = update_csum((*udp).check, old_src, new_src);
+                    (*udp).check = update_csum((*udp).check, old_dst, new_dst);
+                }
+            }
+
             (*eth).dst_addr = sess.target_mac; // MAC Rewrite
                                                // Src MAC 保持不变 (LB MAC)
 
@@ -169,44 +227,67 @@ fn lb_ingress(ctx: XdpContext) -> Result<u32, u32> {
         target_ip: backend.ip,
         target_port: backend.port,
         target_mac: backend.mac,
-        src_mac: [0; 6],
-        last_seen: 0,
-    };
-    unsafe {
-        SESSION_MAP
-            .insert(&session_key, &fwd_val, 0)
-            .map_err(|_| xdp_action::XDP_ABORTED)?
+        src_mac: [0u8; 6],
+        last_seen: 0u64,
     };
 
-    // REV: Backend -> VIP (DstPort = ClientPort, SrcPort = BackendPort 假设 Service Port)
-    // Backend 回包：Src=BackendIP, SrcPort=ServicePort --> Dst=VIP, DstPort=ClientPort
+    // Aya map insert is safe
+    SESSION_MAP
+        .insert(&session_key, &fwd_val, 0)
+        .map_err(|_| xdp_action::XDP_ABORTED)?;
+
+    // REV: Backend -> VIP
+    let client_mac = unsafe { (*eth).src_addr };
+
     let rev_key = SessionKey {
         src_ip: backend.ip,
         dst_ip: dst_addr, // VIP
         src_port: backend.port,
         dst_port: src_port, // Client Port
         proto,
-        _padding: [0; 3],
+        _padding: [0u8; 3],
     };
 
     let rev_val = Session {
-        target_ip: src_addr,         // Client IP
-        target_port: src_port,       // Client Port
-        target_mac: (*eth).src_addr, // Client MAC (or Gateway MAC)
-        src_mac: [0; 6],
-        last_seen: 0,
+        target_ip: src_addr,    // Client IP
+        target_port: src_port,  // Client Port
+        target_mac: client_mac, // Client MAC
+        src_mac: [0u8; 6],
+        last_seen: 0u64,
     };
-    unsafe {
-        SESSION_MAP
-            .insert(&rev_key, &rev_val, 0)
-            .map_err(|_| xdp_action::XDP_ABORTED)?
-    };
+
+    SESSION_MAP
+        .insert(&rev_key, &rev_val, 0)
+        .map_err(|_| xdp_action::XDP_ABORTED)?;
 
     // 7. 执行转发 (同 Hit 逻辑)
     unsafe {
-        (*ip).src_addr = u32::to_be(dst_addr); // SNAT to VIP
-        (*ip).dst_addr = u32::to_be(backend.ip); // DNAT to Backend
-        (*ip).check = 0;
+        let old_src = (*ip).src_addr;
+        let old_dst = (*ip).dst_addr;
+        let new_src = u32::to_be(dst_addr); // SNAT to VIP
+        let new_dst = u32::to_be(backend.ip); // DNAT to Backend
+
+        (*ip).src_addr = new_src;
+        (*ip).dst_addr = new_dst;
+
+        // Update IP Checksum
+        (*ip).check = update_csum((*ip).check, old_src, new_src);
+        (*ip).check = update_csum((*ip).check, old_dst, new_dst);
+
+        // Update L4 Checksum (Pseudo-Header)
+        let l4_offset = mem::size_of::<EthHdr>() + mem::size_of::<Ipv4Hdr>();
+        if proto == 6 {
+            if let Ok(tcp) = ptr_at_mut::<maslvs_common::TcpHdr>(&ctx, l4_offset) {
+                (*tcp).check = update_csum((*tcp).check, old_src, new_src);
+                (*tcp).check = update_csum((*tcp).check, old_dst, new_dst);
+            }
+        } else if proto == 17 {
+            if let Ok(udp) = ptr_at_mut::<maslvs_common::UdpHdr>(&ctx, l4_offset) {
+                (*udp).check = update_csum((*udp).check, old_src, new_src);
+                (*udp).check = update_csum((*udp).check, old_dst, new_dst);
+            }
+        }
+
         (*eth).dst_addr = backend.mac;
 
         info!(
