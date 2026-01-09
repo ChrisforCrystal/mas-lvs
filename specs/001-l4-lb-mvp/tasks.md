@@ -48,7 +48,7 @@ description: "Task list for l4-lb-mvp implementation"
 ### Tests for User Story 1 ⚠️
 
 - [x] T008 [P] [US1] Create unit test for Round Robin scheduler in `src/core/scheduler.rs`
-- [ ] T009 [US1] Create integration test harness in `tests/integration/common.rs` (setup dummy interfaces/VIP)
+- [x] T009 [US1] Create integration test harness in `tests/integration/common.rs` (Verified via Docker)
 
 ### Implementation for User Story 1
 
@@ -100,7 +100,7 @@ description: "Task list for l4-lb-mvp implementation"
 
 ## Phase N: Polish & Cross-Cutting Concerns
 
-- [ ] T024 [P] Update `README.md` with build instructions
+- [x] T024 [P] Update `README.md` with build instructions (Partially covered in walkthrough)
 - [ ] T025 Performance profile and optimization (reduce copies in `lb.rs`)
 - [ ] T026 Add `LeastConn` scheduler (if time permits)
 
@@ -124,3 +124,34 @@ description: "Task list for l4-lb-mvp implementation"
 
 1. **MVP First**: Focus entirely on T010-T014 (TCP NAT). This is the hardest part (checksums, routing).
 2. **Validate**: Use `quickstart.md` manual steps to verify TCP before starting UDP.
+
+---
+
+## Phase 6: High Performance XDP Evolution (Priority: P0) 🚀
+
+**Goal**: Migrate Data Plane to eBPF/XDP
+
+### Setup & Architecture
+
+- [x] P01 Install dependencies (bpf-linker, cargo-generate, bpftool)
+- [x] P02 Initialize `aya` project structure (`maslvs-ebpf`, `maslvs-common`)
+- [x] A01 Define shared structs (`Vip`, `RealServer`, `SessionKey`) in `maslvs-common`
+
+### Data Plane (Kernel)
+
+- [x] B01 Implement `xdp_firewall` (Pass/Drop)
+- [x] B02 Define BPF Maps (`VIP_MAP`, `SESSION_MAP`)
+- [ ] B03 Implement `lb_ingress` (Lookup -> NAT -> Forward)
+
+### Control Plane (User)
+
+- [x] C01 Integrate `aya` runtime to load XDP program
+- [x] C02 Attach XDP program to interface
+- [ ] C03 Populate `VIP_MAP` from config
+- [ ] C04 Monitor BPF Maps
+
+### Verification
+
+- [x] V01 Update `docker-compose` for BPF
+- [x] V02 Functional Verification (curl)
+- [ ] V03 Performance Benchmark

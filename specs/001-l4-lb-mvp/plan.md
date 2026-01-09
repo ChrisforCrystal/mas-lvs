@@ -84,40 +84,37 @@ tests/
 
 ## Phase Next: High Performance Evolution (Roadmap)
 
-> Added based on performance analysis and user feedback (2026-01-08).
+> **Decision (2026-01-08)**: Proceed with **Path A (XDP & eBPF)** using `aya-rs`.
 
-### 1. Performance Analysis: The "Interrupt Storm" Bottleneck
+### 1. Selected Tech: XDP (eXpress Data Path)
 
-The current MVP uses Userspace Packet Forwarding (`libpnet` / `AF_PACKET`). While simple, it suffers from the "Interrupt Storm" problem under high load (e.g., 10Gbps):
-
-- **Mechanism**: Each packet triggers a hardware interrupt -> CPU pauses -> Context Switch to Kernel -> Copy data to Userspace -> Context Switch to User.
-- **Consequence**: CPU spends most time saving/restoring context and polluting L1/L2 caches, rather than processing packets.
-- **Result**: Low throughput (100k-500k PPS) and high latency jitter.
-
-### 2. Evolution Path A: Cloud Native High Performance (Recommended)
-
-**Technology**: **XDP (eXpress Data Path) & eBPF**
+We will migrate the Data Plane from Userspace (Raw Sockets) to Kernel Space (XDP).
 
 - **Architecture**:
-  - **In-Driver Hook**: Run packet processing logic (NAT) directly in the network driver _before_ the OS allocates `sk_buff`.
-  - **Cooperative Polling (NAPI)**: Leverages Linux NAPI to batch process packets in SoftIRQ context, reducing interrupt frequency.
-  - **eBPF Maps**: Replace `DashMap` in userspace with `LRU_HASH` or `HASH` maps in kernel space for Session Table.
-- **Pros**:
-  - **Performance**: 5M-10M PPS (接近 DPDK).
-  - **Safety**: Verified by kernel verifier.
-  - **Coexistence**: Can run alongside standard Linux applications (does not exclusive lock NIC).
-- **Next Step**: Migrate Data Plane (`src/core/lb.rs`) to `aya-rs` (Rust eBPF framework).
+  - **Hook Point**: Network Driver (XDP_DRV) or Generic (XDP_GENERIC).
+  - **Memory**: No `sk_buff` allocation. Direct access to packet data (`xdp_buff`).
+  - **Action**: `XDP_TX` (Hairpin back) or `XDP_REDIRECT` (Forward to another NIC/CPU).
+  - **User/Kernel Split**:
+    - **Control Plane (User)**: Rust application manages specific Maps (Session Table, VIP Table).
+    - **Data Plane (Kernel)**: eBPF program performs Lookup, NAT, and Forwarding.
 
-### 3. Evolution Path B: Telco-Grade Extreme Performance
+### 2. Why XDP instead of TC (Traffic Control)?
 
-**Technology**: **DPDK (Data Plane Development Kit)**
+While TC (Traffic Control) also supports eBPF (`classifier` / `action`), XDP is superior for our specific **L4 Load Balancing** use case:
 
-- **Architecture**:
-  - **Kernel Bypass**: Map NIC registers directly to userspace memory.
-  - **True Polling (PMD)**: Dedicated CPU core runs a `while(true)` loop, checking NIC ring buffers continuously.
-  - **Zero Interrupts**: CPU is never interrupted; it proactively fetches data.
-- **Pros**:
-  - **Performance**: 14M+ PPS (Line Rate for 10G/40G).
-- **Cons**:
-  - **Complexity**: High development and debugging cost.
-  - **Resource**: Requires dedicated CPU cores (100% usage even when idle).
+| Feature           | XDP                                  | TC (Traffic Control)                     |
+| :---------------- | :----------------------------------- | :--------------------------------------- |
+| **Hook Position** | **Earliest Possible** (Driver Level) | Later (After `sk_buff` allocation)       |
+| **Pkt Object**    | `xdp_md` (Raw Frames)                | `__sk_buff` (Kernel Metadata)            |
+| **Allocation**    | **Zero Allocation** (No `sk_buff`)   | Requires `sk_buff` allocation (Heavy)    |
+| **Performance**   | **10M - 20M PPS**                    | 2M - 5M PPS                              |
+| **Write Access**  | Full Packet Modification             | Packet Modification supported            |
+| **Use Case**      | **DDoS, LB, Firewall (Early Drop)**  | Container Networking, QoS, Observability |
+
+**Key Rationale**:
+The primary bottleneck in high-performance networking is **memory allocation** (creating the `sk_buff` metadata structure for every packet).
+
+- **XDP** runs _before_ the kernel allocates `sk_buff`. If we modify and forward the packet here, we completely avoid the overhead of the Linux networking stack.
+- **TC** runs _after_ the kernel has already allocated `sk_buff` and parsed basic metadata. For a pure "Packet In -> Packet Out" Load Balancer, this metadata overhead is unnecessary waste.
+
+Therefore, **XDP is the optimal choice for an L4 Load Balancer** prioritizing raw throughput and low latency.

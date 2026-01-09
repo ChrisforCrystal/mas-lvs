@@ -85,11 +85,13 @@ impl<'a> L4Packet for TcpPacketWrapper<'a> {
         let dst = self.ipv4.get_destination();
 
         // 1. IP Checksum
+        self.ipv4.set_checksum(0); // 必须先置零！
         self.ipv4
             .set_checksum(pnet::packet::ipv4::checksum(&self.ipv4.to_immutable()));
 
         // 2. TCP Checksum
         if let Some(mut tcp) = MutableTcpPacket::new(self.ipv4.payload_mut()) {
+            tcp.set_checksum(0); // 必须先置零！
             let tcp_immut = tcp.to_immutable();
             tcp.set_checksum(ipv4_checksum(&tcp_immut, &src, &dst));
         }
@@ -179,6 +181,7 @@ impl<'a> L4Packet for UdpPacketWrapper<'a> {
 
         // 2. UDP Checksum
         if let Some(mut udp) = pnet::packet::udp::MutableUdpPacket::new(self.ipv4.payload_mut()) {
+            udp.set_checksum(0); // 必须先置零！
             let udp_immut = udp.to_immutable();
             udp.set_checksum(pnet::packet::udp::ipv4_checksum(&udp_immut, &src, &dst));
         }

@@ -5,13 +5,15 @@ use crate::core::session::SessionTable;
 use crate::core::types::{Session, SessionKey, VirtualServer};
 use crate::metrics::Metrics;
 use dashmap::DashMap;
-use log::{debug, info, warn};
+use log::{debug, error, info, warn};
 use pnet::datalink::{self, Channel};
 use pnet::packet::ethernet::{EtherTypes, MutableEthernetPacket};
 use pnet::packet::ipv4::MutableIpv4Packet;
 use pnet::packet::{MutablePacket, Packet};
+use pnet::util::MacAddr; // Added
 use std::collections::HashMap;
 use std::net::IpAddr;
+use std::str::FromStr; // For parsing MAC string
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -80,7 +82,11 @@ impl LoadBalancer {
             .find(|iface| !iface.is_loopback() && iface.is_up() && !iface.ips.is_empty())
             .expect("No suitable network interface found");
 
-        info!("Listening on interface: {}", interface.name);
+        info!(
+            "Listening on interface: {} MAC: {:?}",
+            interface.name, interface.mac
+        );
+        let lb_mac = interface.mac.expect("No MAC address found on interface");
 
         // 2. 创建 Layer 2 数据通道 (Raw Socket)
         // tx: 发送端 (Transmit)
@@ -104,20 +110,12 @@ impl LoadBalancer {
                     if let Some(mut eth) = MutableEthernetPacket::new(&mut buffer) {
                         // 只处理 IPv4 协议
                         if eth.get_ethertype() == EtherTypes::Ipv4 {
-                            // 单独的作用域，用于 payload 的可变借用
-                            let forward = {
-                                // 3.4 解析 IPv4 头 (L3)
-                                if let Some(mut ip) = MutableIpv4Packet::new(eth.payload_mut()) {
-                                    self.metrics.inc_packets();
-                                    // 3.5 核心逻辑：调用 process_packet 进行 NAT 处理
-                                    self.process_packet(&mut ip)
-                                } else {
-                                    false
-                                }
-                            };
+                            self.metrics.inc_packets();
 
-                            // 3.6 发送 (Tx)：如果数据包被修改过，则发送出去
-                            if forward {
+                            // 3.4 Process Packet (L2 + L3 NAT)
+                            // Pass eth directly to handle MAC addresses
+                            if self.process_packet(&mut eth, lb_mac) {
+                                // 3.6 发送 (Tx)
                                 let _ = tx.send_to(eth.packet(), None);
                             }
                         }
@@ -132,20 +130,41 @@ impl LoadBalancer {
     ///
     /// 识别 L4 协议 (TCP/UDP) 并将其包装成统一的 `L4Packet` 接口，
     /// 然后传递给通用处理逻辑 `handle_l4`。
-    fn process_packet(&self, ip: &mut MutableIpv4Packet) -> bool {
-        let proto = ip.get_next_level_protocol().0;
+    /// 处理 IPv4 数据包 (L2 + L3)
+    ///
+    /// 识别 L4 协议，调用 NAT 逻辑，并负责更新 Ethernet 头部 (MAC NAT)
+    fn process_packet(&self, eth: &mut MutableEthernetPacket, lb_mac: MacAddr) -> bool {
+        // 1. 获取 Source MAC (Client MAC needed for New Session)
+        let src_mac = eth.get_source();
 
-        // MVP: 仅支持 TCP (6) 和 UDP (17)
-        if proto == 6 {
-            let mut pkt = TcpPacketWrapper {
-                ipv4: MutableIpv4Packet::new(ip.packet_mut()).unwrap(),
-            };
-            return self.handle_l4(&mut pkt);
-        } else if proto == 17 {
-            let mut pkt = crate::core::packet::UdpPacketWrapper {
-                ipv4: MutableIpv4Packet::new(ip.packet_mut()).unwrap(),
-            };
-            return self.handle_l4(&mut pkt);
+        // 2. 借用 Payload 作为 IPv4 Packet
+        let mut forward_mac: Option<MacAddr> = None;
+        if let Some(mut ip) = MutableIpv4Packet::new(eth.payload_mut()) {
+            // self.metrics.inc_packets(); // Moved to run loop or kept here? Kept logic consistent.
+
+            let proto = ip.get_next_level_protocol().0;
+
+            // MVP: 仅支持 TCP (6) 和 UDP (17)
+            if proto == 6 {
+                let mut pkt = TcpPacketWrapper {
+                    ipv4: MutableIpv4Packet::new(ip.packet_mut()).unwrap(),
+                };
+                forward_mac = self.handle_l4(&mut pkt, src_mac);
+            } else if proto == 17 {
+                let mut pkt = crate::core::packet::UdpPacketWrapper {
+                    ipv4: MutableIpv4Packet::new(ip.packet_mut()).unwrap(),
+                };
+                forward_mac = self.handle_l4(&mut pkt, src_mac);
+            }
+        }
+
+        // 3. 如果需要转发 (forward_mac is Some)，修改 L2 头部
+        if let Some(dst_mac) = forward_mac {
+            // DstMAC -> RS MAC or Client MAC
+            eth.set_destination(dst_mac);
+            // SrcMAC -> LB MAC (Masquerade)
+            eth.set_source(lb_mac);
+            return true;
         }
 
         false
@@ -164,7 +183,8 @@ impl LoadBalancer {
     ///    - 这是回包流量。
     ///    - 查找 Reverse Session 表。
     ///    - **SNAT**: 将源 IP 从 Backend IP 修改回 VIP，否则 Client 会丢弃包 (因为 Client 请求的是 VIP)。
-    fn handle_l4(&self, pkt: &mut dyn L4Packet) -> bool {
+    ///    - **SNAT**: 将源 IP 从 Backend IP 修改回 VIP，否则 Client 会丢弃包 (因为 Client 请求的是 VIP)。
+    fn handle_l4(&self, pkt: &mut dyn L4Packet, src_mac: MacAddr) -> Option<MacAddr> {
         // 提取 5 元组信息 (SrcIP, DstIP, SrcPort, DstPort, Protocol)
         let src = pkt.source_ip();
         let dst = pkt.dest_ip();
@@ -173,7 +193,46 @@ impl LoadBalancer {
         let proto = pkt.protocol();
 
         // ---------------------------------------------------------
-        // 场景 1: 入站流量 (INBOUND) - Client 请求 VIP
+        // 场景 1: 出站流量 (OUTBOUND) - Backend 回复 FullNAT 的 VIP
+        // ---------------------------------------------------------
+
+        // 构建用于反向查找的 Key (Src=RS_IP, Dst=VIP)
+        let reverse_lookup_key = SessionKey {
+            src_ip: src, // RS IP
+            src_port,    // RS Port
+            dst_ip: dst, // VIP
+            dst_port,    // Client Port
+            proto,
+        };
+
+        // 在 Session 表中查找对应的原始会话 Key
+        if let Some(orig_key) = self.sessions.get_original_key(&reverse_lookup_key) {
+            // [Case C: 找到反向映射]
+
+            // 需要找到原始 Session 以获取 Client MAC (用于回包 L2 转发)
+            if let Some(session) = self.sessions.get(&orig_key) {
+                debug!(
+                    "Outbound reply: {:?} -> Client {:?} MAC {:?}",
+                    reverse_lookup_key, orig_key.src_ip, session.client_mac
+                );
+
+                // SNAT: 把源 IP (RS) 改回 VIP
+                pkt.set_source_ip(orig_key.dst_ip);
+                pkt.set_source_port(orig_key.dst_port);
+
+                // [FullNAT]: DNAT: 把目标 IP (VIP) 改回 Client IP
+                pkt.set_dest_ip(orig_key.src_ip);
+
+                // 重算 Checksum
+                pkt.update_checksums();
+
+                // 返回 Client MAC 作为以太网帧的目标地址
+                return Some(session.client_mac);
+            }
+        }
+
+        // ---------------------------------------------------------
+        // 场景 2: 入站流量 (INBOUND) - Client 请求 VIP
         // ---------------------------------------------------------
 
         // 检查目的 IP 是否是我们配置的某个 VIP (虚拟服务)
@@ -189,101 +248,70 @@ impl LoadBalancer {
 
             // 查找 Session 表：是否已经确定的转发关系？
             if let Some(session) = self.sessions.get(&key) {
-                // [Case A: 会话命中] - 这是一个已建立连接的后续数据包
-                // 动作：直接进行 DNAT (Dest NAT)，转发给记录中的 Backend (RS)
+                // [Case A: 会话命中]
                 debug!("Existing session: {:?} -> {:?}", key, session.backend);
 
-                // 修改目标 IP 为后端真实 IP
+                // DNAT: 修改目标 IP 为后端真实 IP
                 pkt.set_dest_ip(session.backend.address);
-                // 修改目标 Port 为后端监听端口
                 pkt.set_dest_port(session.backend.port);
 
-                // [FullNAT]: SNAT: Src -> VIP (为了让 RS 回包给 LB)
+                // [FullNAT]: SNAT: Src -> VIP
                 pkt.set_source_ip(dst);
 
-                // 关键：修改了 IP/Port 必须重算 Checksum，否则包会被丢弃
                 pkt.update_checksums();
 
-                // 返回 true 表示包已被修改，需要网卡发送出去
-                return true;
+                // 解析 RS MAC 地址
+                if let Ok(rs_mac) = MacAddr::from_str(&session.backend.mac) {
+                    return Some(rs_mac);
+                } else {
+                    error!("Invalid MAC for backend: {}", session.backend.mac);
+                }
             } else {
-                // [Case B: 新会话] - 这是一个新的连接请求 (如 TCP SYN)
-                // 动作：需要调度算法选出一个 Backend
+                // [Case B: 新会话]
+                // 只有当目标端口匹配 VS 端口时才建立新会话！
+                if dst_port == vs.port {
+                    // 获取计数器并调度
+                    let counter_ref = self
+                        .rr_counters
+                        .entry(vs.name.clone())
+                        .or_insert(AtomicUsize::new(0));
 
-                // 获取当前 VIP 的原子计数器 (用于 Round Robin)
-                let counter_ref = self
-                    .rr_counters
-                    .entry(vs.name.clone())
-                    .or_insert(AtomicUsize::new(0));
+                    let val = counter_ref.fetch_add(1, Ordering::Relaxed);
 
-                // 原子递增计数器，获取当前序号 (无锁高并发)
-                let val = counter_ref.fetch_add(1, Ordering::Relaxed);
+                    if let Some(rs) = StatelessRoundRobin::next(vs, val) {
+                        info!("New session: {:?} -> {:?}", key, rs);
 
-                // 调用无状态轮询调度器，选出下一个 Real Server
-                if let Some(rs) = StatelessRoundRobin::next(vs, val) {
-                    info!("New session: {:?} -> {:?}", key, rs);
+                        // 创建新会话对象，记录 Client MAC
+                        let session = Session {
+                            backend: rs.clone(),
+                            client_mac: src_mac, // 记录 Client MAC
+                            last_seen: std::time::Instant::now(),
+                            established: false,
+                        };
 
-                    // 创建新会话对象
-                    let session = Session {
-                        backend: rs.clone(),                  // 记录选中的 RS
-                        last_seen: std::time::Instant::now(), // 用于超时淘汰(MVP未实现)
-                        established: false,                   // TCP 状态标记(MVP简化)
-                    };
+                        self.sessions.insert(key, session);
+                        self.metrics.inc_sessions();
 
-                    // 写入 Session 表 (DashMap 线程安全)
-                    // 同时建立 "正向" 和 "反向" 索引
-                    self.sessions.insert(key, session);
+                        // DNAT
+                        pkt.set_dest_ip(rs.address);
+                        pkt.set_dest_port(rs.port);
 
-                    // 更新监控指标 (活跃会话数 +1)
-                    self.metrics.inc_sessions();
+                        // [FullNAT]: SNAT
+                        pkt.set_source_ip(dst);
 
-                    // 执行 DNAT：修改目标地址指向选中的 RS
-                    pkt.set_dest_ip(rs.address);
-                    pkt.set_dest_port(rs.port);
+                        pkt.update_checksums();
 
-                    // [FullNAT]: SNAT: Src -> VIP
-                    pkt.set_source_ip(dst);
-
-                    pkt.update_checksums();
-                    return true;
+                        // 解析 RS MAC
+                        if let Ok(rs_mac) = MacAddr::from_str(&rs.mac) {
+                            return Some(rs_mac);
+                        } else {
+                            error!("Invalid MAC for backend: {}", rs.mac);
+                        }
+                    }
                 }
             }
         }
 
-        // 此时数据包方向：Src=RS_IP, Dst=VIP (LB)
-
-        // 构建用于反向查找的 Key
-        // 注意：Dst 已经是 VIP (因为 FullNAT)
-        let reverse_lookup_key = SessionKey {
-            src_ip: src, // RS IP
-            src_port,    // RS Port
-            dst_ip: dst, // VIP
-            dst_port,    // Client Port
-            proto,
-        };
-
-        // 在 Session 表中查找对应的原始会话 Key
-        if let Some(orig_key) = self.sessions.get_original_key(&reverse_lookup_key) {
-            // [Case C: 找到反向映射]
-
-            debug!(
-                "Outbound reply: {:?} -> Client {:?}",
-                reverse_lookup_key, orig_key.src_ip
-            );
-
-            // SNAT: 把源 IP (RS) 改回 VIP
-            pkt.set_source_ip(orig_key.dst_ip);
-            pkt.set_source_port(orig_key.dst_port);
-
-            // [FullNAT]: DNAT: 把目标 IP (VIP) 改回 Client IP
-            pkt.set_dest_ip(orig_key.src_ip);
-
-            // 重算 Checksum
-            pkt.update_checksums();
-
-            return true;
-        }
-
-        false
+        None
     }
 }

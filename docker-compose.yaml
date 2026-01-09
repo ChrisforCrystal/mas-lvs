@@ -19,6 +19,7 @@ services:
         ipv4_address: 172.20.0.100
     volumes:
       - ./config_docker.yaml:/app/config.yaml
+      - /sys/fs/bpf:/sys/fs/bpf
     cap_add:
       - NET_ADMIN
       - NET_RAW
@@ -32,6 +33,7 @@ services:
     networks:
       lb-net:
         ipv4_address: 172.20.0.10
+    mac_address: "02:42:ac:14:00:0a"
     command: python3 -m http.server 8080
     ports:
       - "8081:8080" # Map for local debugging if needed
@@ -43,6 +45,7 @@ services:
     networks:
       lb-net:
         ipv4_address: 172.20.0.11
+    mac_address: "02:42:ac:14:00:0b"
     # Create a unique index.html to distinguish servers
     command: /bin/bash -c "echo 'Hello from RS2' > index.html && python3 -m http.server 8080"
     ports:

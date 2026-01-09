@@ -1,0 +1,7 @@
+target/
+.git/
+.gemini/
+.agent/
+.specify/
+capture.pcap
+test_logs/

@@ -1,3 +1,4 @@
+use pnet::util::MacAddr;
 use serde::Deserialize;
 use std::net::IpAddr;
 use std::time::Instant;
@@ -16,6 +17,7 @@ pub struct VirtualServer {
 pub struct RealServer {
     pub address: IpAddr,
     pub port: u16,
+    pub mac: String, // e.g. "02:42:AC:14:00:0A"
     #[serde(default = "default_weight")]
     pub weight: u32,
 }
@@ -37,6 +39,7 @@ pub struct SessionKey {
 #[derive(Debug, Clone)]
 pub struct Session {
     pub backend: RealServer,
+    pub client_mac: MacAddr, // Added: Store Client's MAC for return path
     pub last_seen: Instant,
     // For MVP, simple state tracking could be boolean or enum
     pub established: bool,

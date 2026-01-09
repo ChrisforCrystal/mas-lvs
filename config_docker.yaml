@@ -11,7 +11,9 @@ services:
     real_servers:
       - address: "172.20.0.10"
         port: 8080
+        mac: "02:42:ac:14:00:0a"
         weight: 1
       - address: "172.20.0.11"
         port: 8080
+        mac: "02:42:ac:14:00:0b"
         weight: 1
