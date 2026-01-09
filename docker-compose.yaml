@@ -1,0 +1,58 @@
+version: "3.8"
+
+networks:
+  lb-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+services:
+  # Load Balancer
+  lb:
+    build: .
+    container_name: maslvs-lb
+    image: maslvs:latest
+    privileged: true # Required for Raw Sockets
+    networks:
+      lb-net:
+        ipv4_address: 172.20.0.100
+    volumes:
+      - ./config_docker.yaml:/app/config.yaml
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    # Disable offload to avoid checksum issues in specialized virtual envs (optional but good practice)
+    # command: /bin/bash -c "ethtool -K eth0 tx off; maslvs --config /app/config.yaml"
+
+  # Real Server 1
+  rs1:
+    image: python:3.9-slim
+    container_name: maslvs-rs1
+    networks:
+      lb-net:
+        ipv4_address: 172.20.0.10
+    command: python3 -m http.server 8080
+    ports:
+      - "8081:8080" # Map for local debugging if needed
+
+  # Real Server 2
+  rs2:
+    image: python:3.9-slim
+    container_name: maslvs-rs2
+    networks:
+      lb-net:
+        ipv4_address: 172.20.0.11
+    # Create a unique index.html to distinguish servers
+    command: /bin/bash -c "echo 'Hello from RS2' > index.html && python3 -m http.server 8080"
+    ports:
+      - "8082:8080"
+
+  # Client (Just a shell tools container)
+  client:
+    image: nicolaka/netshoot
+    container_name: maslvs-client
+    networks:
+      lb-net:
+        ipv4_address: 172.20.0.200
+    command: tail -f /dev/null

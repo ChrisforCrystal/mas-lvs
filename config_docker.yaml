@@ -1,0 +1,17 @@
+log_level: "debug" # Use debug to see packet flow
+services:
+  - name: "web-service"
+    # VIP: We reuse the LB's own interface IP for simplicity in this MVP test.
+    # In real LVS, VIP is usually an Alias IP on lo:0.
+    # Here, Client requests 172.20.0.100:80, LB intercepts and DNATs to RS.
+    address: "172.20.0.100"
+    port: 80
+    protocol: "tcp"
+    scheduler: "rr"
+    real_servers:
+      - address: "172.20.0.10"
+        port: 8080
+        weight: 1
+      - address: "172.20.0.11"
+        port: 8080
+        weight: 1
