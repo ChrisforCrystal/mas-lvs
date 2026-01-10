@@ -166,18 +166,50 @@ fn lb_ingress(ctx: XdpContext) -> Result<u32, u32> {
             let l4_offset = mem::size_of::<EthHdr>() + mem::size_of::<Ipv4Hdr>();
             if proto == 6 {
                 if let Ok(tcp) = ptr_at_mut::<maslvs_common::TcpHdr>(&ctx, l4_offset) {
+                    let old_sp = (*tcp).src_port;
+                    let old_dp = (*tcp).dst_port;
+                    let new_dp = u16::to_be(sess.target_port);
+                    let new_sp = if sess.rewrite_src_port > 0 {
+                        u16::to_be(sess.rewrite_src_port)
+                    } else {
+                        old_sp
+                    };
+
+                    (*tcp).src_port = new_sp;
+                    (*tcp).dst_port = new_dp;
+
+                    // Pseudo-header IP checksum update
                     (*tcp).check = update_csum((*tcp).check, old_src, new_src);
                     (*tcp).check = update_csum((*tcp).check, old_dst, new_dst);
+                    // Port checksum update
+                    (*tcp).check = update_csum((*tcp).check, old_sp as u32, new_sp as u32);
+                    (*tcp).check = update_csum((*tcp).check, old_dp as u32, new_dp as u32);
                 }
             } else if proto == 17 {
                 if let Ok(udp) = ptr_at_mut::<maslvs_common::UdpHdr>(&ctx, l4_offset) {
+                    let old_sp = (*udp).src_port;
+                    let old_dp = (*udp).dst_port;
+                    let new_dp = u16::to_be(sess.target_port);
+                    let new_sp = if sess.rewrite_src_port > 0 {
+                        u16::to_be(sess.rewrite_src_port)
+                    } else {
+                        old_sp
+                    };
+
+                    (*udp).src_port = new_sp;
+                    (*udp).dst_port = new_dp;
+
+                    // Pseudo-header IP checksum update
                     (*udp).check = update_csum((*udp).check, old_src, new_src);
                     (*udp).check = update_csum((*udp).check, old_dst, new_dst);
+                    // Port checksum update
+                    (*udp).check = update_csum((*udp).check, old_sp as u32, new_sp as u32);
+                    (*udp).check = update_csum((*udp).check, old_dp as u32, new_dp as u32);
                 }
             }
 
+            (*eth).src_addr = (*eth).dst_addr; // Rewrite SrcMAC to LB MAC (which was DstMAC)
             (*eth).dst_addr = sess.target_mac; // MAC Rewrite
-                                               // Src MAC 保持不变 (LB MAC)
 
             info!(
                 &ctx,
@@ -228,6 +260,8 @@ fn lb_ingress(ctx: XdpContext) -> Result<u32, u32> {
         target_port: backend.port,
         target_mac: backend.mac,
         src_mac: [0u8; 6],
+        rewrite_src_port: 0, // No Source Port NAT for Client->Backend
+        _padding: [0u8; 4],
         last_seen: 0u64,
     };
 
@@ -253,6 +287,8 @@ fn lb_ingress(ctx: XdpContext) -> Result<u32, u32> {
         target_port: src_port,  // Client Port
         target_mac: client_mac, // Client MAC
         src_mac: [0u8; 6],
+        rewrite_src_port: dst_port, // Rewrite SrcPort to VIP Port (80) for Backend->Client
+        _padding: [0u8; 4],
         last_seen: 0u64,
     };
 
@@ -278,17 +314,38 @@ fn lb_ingress(ctx: XdpContext) -> Result<u32, u32> {
         let l4_offset = mem::size_of::<EthHdr>() + mem::size_of::<Ipv4Hdr>();
         if proto == 6 {
             if let Ok(tcp) = ptr_at_mut::<maslvs_common::TcpHdr>(&ctx, l4_offset) {
+                // New Session: Fwd Path.
+                // SrcPort: ClientPort (Unchanged).
+                // DstPort: BackendPort (Changed).
+                let old_dp = (*tcp).dst_port;
+                let new_dp = u16::to_be(backend.port);
+
+                (*tcp).dst_port = new_dp;
+
+                // IP Pseudo Checksum
                 (*tcp).check = update_csum((*tcp).check, old_src, new_src);
                 (*tcp).check = update_csum((*tcp).check, old_dst, new_dst);
+                // Port Checksum
+                (*tcp).check = update_csum((*tcp).check, old_dp as u32, new_dp as u32);
             }
         } else if proto == 17 {
             if let Ok(udp) = ptr_at_mut::<maslvs_common::UdpHdr>(&ctx, l4_offset) {
+                // New Session: Fwd Path.
+                let old_dp = (*udp).dst_port;
+                let new_dp = u16::to_be(backend.port);
+
+                (*udp).dst_port = new_dp;
+
+                // IP Pseudo Checksum
                 (*udp).check = update_csum((*udp).check, old_src, new_src);
                 (*udp).check = update_csum((*udp).check, old_dst, new_dst);
+                // Port Checksum
+                (*udp).check = update_csum((*udp).check, old_dp as u32, new_dp as u32);
             }
         }
 
-        (*eth).dst_addr = backend.mac;
+        (*eth).src_addr = (*eth).dst_addr; // Rewrite SrcMAC to LB MAC (which was DstMAC)
+        (*eth).dst_addr = backend.mac; // Rewrite DstMAC to Backend MAC
 
         info!(
             &ctx,

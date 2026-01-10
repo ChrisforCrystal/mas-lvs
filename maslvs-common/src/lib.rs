@@ -17,8 +17,10 @@ pub struct Session {
     pub target_ip: u32,
     pub target_port: u16,
     pub target_mac: [u8; 6],
-    pub src_mac: [u8; 6], // MAC of the source (Client or Backend) to restore if needed, or just new DstMAC
-    pub last_seen: u64,   // For timeout
+    pub src_mac: [u8; 6],      // MAC of the source (Client or Backend)
+    pub rewrite_src_port: u16, // New Source Port for SNAT (0 if unchanged)
+    pub _padding: [u8; 4],     // Align to 8 bytes (20 bytes + 4 = 24)
+    pub last_seen: u64,        // For timeout
 }
 
 #[repr(C)]

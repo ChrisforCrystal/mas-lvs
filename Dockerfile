@@ -20,7 +20,8 @@ RUN cargo build --release
 FROM debian:bookworm-slim
 
 # Install net-tools for verification
-RUN apt-get update && apt-get install -y iproute2 net-tools inetutils-ping curl netcat-openbsd procps iptables ca-certificates && rm -rf /var/lib/apt/lists/*
+# Install net-tools for verification
+RUN apt-get update && apt-get install -y iproute2 net-tools inetutils-ping curl netcat-openbsd procps iptables ca-certificates ethtool && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /usr/src/maslvs/target/release/maslvs /usr/local/bin/maslvs
 

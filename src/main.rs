@@ -204,13 +204,15 @@ async fn run_xdp(cli: &Cli) -> anyhow::Result<()> {
 
     // 5. 挂载 (Attach) 程序到网卡
     // 这一步之后，eBPF 程序正式生效，开始拦截流经该网卡的流量
-    // Default XDP Mode (Driver if supported, else SKB/Generic)
+    // ATTACHMENT
+    // Try SKB_MODE for max compatibility in virtual environments
+    // Native XDP on veth can be flaky with checksum offloads/TX actions
     program
-        .attach("eth0", XdpFlags::default())
-        .context("failed to attach the XDP program. Try sudo?")?;
+        .attach(&cli.iface, XdpFlags::SKB_MODE)
+        .context("failed to attach the XDP program with SKB_MODE. Try sudo?")?;
 
     info!(
-        "XDP Program attached to {}. Press Ctrl-C to exit.",
+        "XDP Program attached to {} (SKB_MODE). Press Ctrl-C to exit.",
         cli.iface
     );
 
