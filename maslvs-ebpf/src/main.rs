@@ -240,8 +240,14 @@ fn lb_ingress(ctx: XdpContext) -> Result<u32, u32> {
     let vip_meta = vip_meta.unwrap();
 
     // 5. 调度 Backend
-    // 简单 RR: index = 0 (MVP) -> TODO: 原子计数器
-    let index = 0;
+    // Random Scheduling (Stateless)
+    let random_val = unsafe { bpf_get_prandom_u32() };
+    let index = if vip_meta.backend_count > 0 {
+        random_val % (vip_meta.backend_count as u32)
+    } else {
+        0
+    };
+
     let backend_key = BackendKey {
         vip_id: vip_meta.vip_id,
         index: index as u16,
